@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-isi
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: stockdb
+      MYSQL_USER: stockuser
+      MYSQL_PASSWORD: Stock@2025
+      MYSQL_ROOT_PASSWORD: Root@2025
+    ports:
+      - "3307:3306"
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --lower_case_table_names=1
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - stocknet
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: pma-stock
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql-isi
+      PMA_USER: stockuser
+      PMA_PASSWORD: Stock@2025
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "8081:80"
+    networks:
+      - stocknet
+
+networks:
+  stocknet:
+    name: stocknet
+
+volumes:
+  db_data:
